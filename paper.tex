@@ -1,0 +1,369 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,geometry,booktabs,hyperref}
+\geometry{hmargin=0.97in,vmargin=0.93in}
+\hypersetup{hidelinks,pdfauthor={Michael Stroud},pdftitle={Lower bounds for exceptional prime multiplicity in squarefree odd coverings}}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\title{Lower bounds for exceptional prime multiplicity\\in squarefree odd coverings}
+\author{Michael Stroud}
+\date{13 December 2026 \quad $\cdot$ \quad Version 1 \quad $\cdot$ \quad Unrefereed}
+\begin{document}
+\maketitle
+\begin{abstract}
+For an odd prime $p$, let $\tau_p$ be the minimum number of occurrences of modulus $p$ in a finite covering of the integers by odd squarefree moduli greater than one, with every other modulus used at most once. We present a computer-assisted argument for $\tau_p\ge p-4$ and for the exact value $\tau_7=6$. Combined with known constructions, these estimates imply that squarefreeness strictly increases the minimum multiplicity for every prime $p\ge5$. The uniform bound uses a single list majorizing the projected counts for each remaining modulus. For the second, we retain the joint effect of the primes 11 and 13 and certify a family of strict weighted inequalities. The finite calculations use directed integer rounding and rational arithmetic. The argument leaves the unrestricted odd covering problem unresolved.
+\end{abstract}
+\section*{Introduction}
+A covering is a finite collection of congruences $n\equiv a_i\pmod{m_i}$ such that every integer satisfies at least one of them. In the problem of Erd\H{o}s and Selfridge the moduli must be distinct odd integers greater than one. The squarefree case of that problem was excluded by Balister, Bollob\'as, Morris, Sahasrabudhe and Tiba \cite{square}. Harrington, Sun and Wong \cite[Question 1.5]{hsw} asked for the minimum multiplicity when one prime modulus may repeat and all moduli are odd and squarefree. Only the integer $p$ itself may repeat. Distinct multiples of $p$ remain available. For example, six classes modulo 7 count as six occurrences, and a class modulo 21 contributes nothing to that count. We use the question and theorem numbering of the arXiv version of \cite{hsw}.
+
+\paragraph{Proposed theorem.} For every odd prime $p$ we have $\tau_p\ge p-4$. More precisely, our estimates give
+\[
+\begin{array}{c|ccccc}
+p&5&7&11&13,17,19,23& p\ge29\\ \hline
+\text{lower bound on }\tau_p&4&6&9&p-3&p-4 .
+\end{array}
+\]
+The general inequality is immediate at $p=3$. For $p\ge7$, Corollary 5.2 of \cite{hsw} gives $\tau_p\le p-1$. Their Theorem 3.4 already establishes $\tau_7\le6$. It is the reverse inequality $\tau_7\ge6$ that requires the second part of the argument.
+
+\paragraph{Consequence for prime powers.} Let $t_p$ be the minimum under the same rules with squarefreeness dropped \cite[Question 1.4]{hsw}. The proposed bounds give
+\[
+                   t_p<\tau_p\qquad\text{for every prime }p\ge5 .
+\]
+Indeed, Table 1 of \cite{hsw} gives $t_5\le3$, $t_7\le4$, $t_p\le p-4$ for $11\le p\le19$, and $t_p\le p-5$ for $p\ge23$. Each bound is strictly smaller than the corresponding entry above. Bispels et al.\ \cite[Theorem 2.4]{bispels} extend $t_p\le p-5$ to every prime $p\ge17$. In particular, at 7 the squarefree condition costs at least two additional occurrences. The comparison makes no assumption about the existence of a covering with all moduli odd and distinct.
+
+\paragraph{Strategy.}
+
+The Chinese remainder theorem identifies a squarefree covering with a covering of a finite product of digit sets. Each prime $q$ supplies the digits $0,\ldots,q-1$. A class with modulus $d$ fixes one digit at each prime dividing $d$. Its support is this set of primes. A mask is the indicator of a prescribed tuple on a subset of the coordinates. We use the distortion method \cite{dist} and the convex comparison in \cite{dai}. Part I gives a uniform estimate, including $\tau_7\ge5$. Part II rules out the remaining case of five uses. Its key observation is that classes of the same later modulus contribute to several sums on the grid at 11 and 13. Keeping one common placement in those sums gives a stronger obstruction than maximizing each sum separately.
+\renewcommand{\thesection}{I.\arabic{section}}
+\part*{I. A bound uniform in the prime}
+
+
+\section{A cost on the remaining primes}
+
+Start with the primes at least 7, possibly omitting a single prime below $P=2^{22}$. A suffix is the list starting at some position and continuing through all subsequent primes. A modulus is a nonempty finite support of primes, its product understood. A capacity $N_d$ is an upper bound for the number of classes of modulus $d$. We use bounded vectors $N$ of nonnegative real capacities. All comparisons between vectors are coordinatewise. Projecting a covering onto fewer digits can give several classes the same modulus, so the capacities need not be one. Write $s_+=\max(s,0)$. We construct an increasing cost $\Phi(N)$ such that a cover with these capacities requires $\Phi(N)\ge1$. The cost is directionally convex, meaning
+\[
+     \Phi(z+u+v)-\Phi(z+u)-\Phi(z+v)+\Phi(z)\ge0 \qquad(u,v\ge0).
+\]
+In particular each one-coordinate function is convex, and increasing any other coordinate increases its incremental slopes. Write $V(x)=\Phi(x\mathbf1)$ for the diagonal.
+
+\subsection*{The infinite tail}
+
+Consider a finite system using only primes above $P$. Expose its primes in increasing order. Call a congruence a row, and assign it to its largest prime. At $q$ discard from consideration the rows assigned to $q$ that disagree with any digit already chosen. Say the remaining rows hit a fraction $u$ of the $q$ digits. Place as much probability as possible on the missed digits, subject to a cap of $3/(2q)$ on each digit. Distribute this mass uniformly there and any remaining mass uniformly over the hit digits. If a set is empty it receives zero mass. The conditional hit probability is
+\[
+    \bigl(1-\tfrac32(1-u)\bigr)_+=(3u-1)_+/2\le 2u^3,
+\]
+since $4u^3-3u+1=(2u-1)^2(u+1)$. A cover forces a hit at some stage, so the sum of the unconditional hit probabilities is at least one.
+
+If $R_q$ rows remain at $q$, then $u\le R_q/q$. Expand $R_q^3$ as a sum over ordered triples of rows, allowing repetitions. The earlier digit requirements of each triple either conflict or specify one digit at every prime in their union. Successive conditioning bounds the probability of agreement by the product of $3/(2r)$ over those primes $r$. This product is exactly the corresponding expectation if every requirement at $r$ is replaced by a single shared Bernoulli variable $I_r$ of mean $3/(2r)$, independent across primes. Replacing row counts by capacities and adding unused primes only increases the resulting bound.
+
+Thus a necessary cost on this tail is
+\[
+  \sum_{q>P}\frac{2}{q^3}
+     \mathbb E\left(\sum_{a} N_{aq}\prod_{r\mid a} I_r\right)^3
+\]
+where $a$ runs over squarefree products of intervening primes, including 1. Each term is a nonnegative combination of cubes of nonnegative linear forms, so the cost is increasing and directionally convex. On a constant vector the cost is $Kx^3$, with
+\[
+            K=2\sum_{q>P}q^{-3}\prod_{P<r<q}(1+21/(2r)).
+\]
+Indeed the inner sum on a constant vector is $x\prod_{P<r<q}(1+I_r)$, and $\mathbb E(1+I_r)^3=1+21/(2r)$. For $n=2^j\ge P$, the primes in $(n,2n]$ divide $\binom{2n}{n}\le4^n$, so there are at most $2n/j$ of them. The block multiplier is at most $\exp(21/j)<3$, and its contribution relative to the starting product is at most $12/(jn^2)$. Summing with ratio $3/4$ gives $K\le48/(22P^2)<3/P^2$. Add $(3/P^2-K)N_{d_*}^3$ at any fixed tail label $d_*$. This makes the starting diagonal exactly $3x^3/P^2$ while preserving necessity and convexity. The finite diagonal bounds all the costs on bounded vectors.
+
+\subsection*{Prepending one prime}
+
+At the next prime $q$ set $x=N_q$, $A=(N_d)$ and $B=(N_{qd})$, where $d$ runs over nonempty later supports. With $\Phi$ the cost for the later primes put $U=\Phi(A)$ and $\Delta=\Phi(A+B)-U$. When $x<q$, at least $q-x$ digits are free of the pure rows. A cover requires
+\[
+                       1\le U+\frac{\Delta}{q-x}.                    \tag{I.1}
+\]
+Indeed every free digit must yield a cover on the later coordinates. Each row involving $q$ and a later prime is present on at most one such digit. Telescope its possible increase in the cost as rows are inserted. The increase is greatest if every previous row has been inserted, by increasing differences. The average cost over free digits is consequently at most the right side of (I.1). This uses only the finitely many actual rows, and monotonicity allows the full capacity bound.
+
+Choose an integer $1\le t<q$. Use the following cost on the enlarged set of primes,
+\[
+ \Psi=U+\begin{cases}
+  \max\{\Delta/(q-x),\ \Delta/(q-t)-(t-x)/(q-x)\} & x<t,\\
+  (\Delta+x-t)/(q-t) & x\ge t .
+ \end{cases}                                                       \tag{I.2}
+\]
+Every cover satisfies $\Psi\ge1$. For $x<t$ use (I.1). For $t\le x<q$ and $U<1$, insert $\Delta\ge(q-x)(1-U)$ into (I.2). If $x\ge q$ or $U\ge1$ the result is immediate.
+
+For completeness, $\Delta$ increases in $A,B$ by increasing differences. For fixed $x<t$ the two functions inside the maximum after adding $U$ are nonnegative linear combinations of $\Phi(A)$ and $\Phi(A+B)$ plus a constant. The second minus the first increases with $\Delta$. Their maximum preserves increasing differences. When the two intermediate points in the four-point inequality select different functions, apply increasing differences to the first function and compare the difference at the second intermediate point and the upper endpoint. If they select the same one, apply the inequality to that function. The region $x\ge t$ also has nonnegative coefficients. For fixed $A,B$ the derivative in $x$ below $t$ is $\min(\Delta,q-t)/(q-x)^2$ and above $t$ it is $1/(q-t)$. These derivatives increase in the other coordinates and do not jump down at $t$. Continuity there proves all the required properties. This is the squarefree specialization of the conditional comparison in \cite[Lemma 3.2]{dai}, with normalized input $x/q$, threshold $t/q$ and density cap $q/(q-t)$.
+
+On the diagonal, (I.2) uses only $U=V(x)$ and $\Delta=V(2x)-V(x)$. Prepending the finitely many primes therefore gives an exactly specified necessary cost.
+
+\section{Comparing all projections at once}
+
+Let $H$ be a finite set of surviving choices for some initial coordinates. For each remaining nonunit label $d$, let $n_d(z)$ be an upper bound for the projected count at $z\in H$. Suppose a list $L$ of $|H|$ nonnegative integers satisfies
+\[
+          \sum_{z\in H}(n_d(z)-a)_+\le\sum_{\ell\in L}(\ell-a)_+
+          \qquad\text{for each }d\text{ and each integer }a\ge0.       \tag{I.3}
+\]
+Then a cover requires
+\[
+                       |H|\le\sum_{\ell\in L} V(\ell).                \tag{I.4}
+\]
+
+Here is a proof that does not require the columns to have common centers. It suffices to use the finitely many remaining labels of an actual cover, setting all other counts to zero. Every cell must have cost at least 1. Sort the counts of each label in descending order using the same sequence of compare-and-swap operations across rows. At one comparison, replace the two entire vectors by their componentwise maximum and minimum. The total cost cannot decrease, by the four-point inequality based at the minimum. After sorting, all columns are nonincreasing.
+
+Condition (I.3) implies that each sum of the first $j$ entries in any sorted column is at most the corresponding sum in the sorted list $L$. Indeed that sum for a vector $v$ is the minimum over integers $a\ge0$ of $ja+\sum_i(v_i-a)_+$. Replace the columns one by one by $L$. In a column with current entries $v_i$ take the forward unit difference $s_i$ of $\Phi$ in that column at row $i$. These differences are nonnegative and nonincreasing in the row index. Convexity makes the total change at least $\sum_i s_i(L_i-v_i)\ge0$, the last inequality following by summation by parts. Finally fill any missing columns to the full diagonal by monotonicity. This proves (I.4).
+
+\section{The small three-dimensional grid}
+
+Fix $p\ge7$. After the pure classes of moduli $3,5,p$ are removed, restrict to two digits at 3, four at 5 and $k$ at $p$, whenever the last choice is possible. We will use $k=3,4,5$. The rows of moduli $15,3p,5p$ each remove at most one line, of lengths $k,4,2$ respectively. Complete any missing lines in those directions. Use $15p$ to remove a further point, moving its hit if the point is already covered. These operations only shrink the set still to be covered. Put $h=|H|$ for the number of cells left. We have $h\ge7k-7$. Equality requires the three lines to be disjoint.
+
+For each nonempty later support $d$, the count at a surviving cell is at most the sum $N$ of eight masks. One mask is constant 1. Each nonempty subset of the three low coordinates specifies a single mask, fixing one digit in each indicated coordinate. This is because the original moduli are otherwise squarefree and distinct. Missing masks can be filled arbitrarily. For an integer $j\ge1$ put $B_j=\sum_H(N-j)_+$. The following bounds hold for every choice of the eight masks.
+
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+Case & $B_1$ & $B_2$ & $B_3$ & $B_4,B_5,B_6,B_7$ \\\midrule
+$h\ge7k-6$ & $7k+12$ & $2k+12$ & $k+8$ & $4,3,2,1$ \\
+$h=7k-7$ & $7k+12-\min(k,4)$ & $2k+11$ & $k+7$ & $4,3,2,1$ \\
+\bottomrule\end{tabular}\end{center}
+
+All higher hinges vanish. We give the details because the loss on the deleted lines matters to the result.
+
+\par\noindent$\bullet$\quad On the full grid the sum of any increasing convex function of $N$ is maximized by aligning every mask involving a given coordinate on one digit of that coordinate. For each fixed choice of other digits this follows by the telescoping argument of Section I.1. The same digit maximizes the sum for every such choice. Repeating for all coordinates gives counts $8,4,2,1$ at respectively $1,k+3,4k-1,3(k-1)$ cells. In particular the full-grid bounds at $j=1,2,3$ are $7k+15,2k+12,k+8$, and at $4\le j\le7$ they are $8-j$.
+\par\noindent$\bullet$\quad For $B_1$, each of the three one-coordinate masks loses at least one cell to the deleted line in its own direction. If the three lines are disjoint, the lines of lengths $k$ and 4 fix different first digits. One of these two lines lies entirely inside the first-coordinate mask. This loses at least $\min(k,4)$ additional incidences, distinct from the loss to the length-two line.
+\par\noindent$\bullet$\quad In the disjoint case keep just this last forced line removed, returning all the other deleted cells temporarily. For $j=2,3$ align the masks involving the free coordinate of that line. This is valid since a fiber parallel to it is either entirely present or entirely absent. On the selected slice the count on the other two coordinates is $A+B$, with $A$ the four masks not using the free coordinate and $B$ the four that use it, with that coordinate dropped. For $f(n)=(n-j)_+$ use $f(A+B)\le(f(2A)+f(2B))/2$. Both $A$ and $B$ separately have the two-dimensional mask form. On the full rectangle, aligning them gives the same upper bound for this slice as full three-dimensional alignment. The missing point has $A\ge2$ because it lies in the first-coordinate mask and the constant mask. Hence at least $(4-j)/2$ is lost on this one slice. On all other slices use the full bound for $A$. Since the original hinge sum and the full-grid maximum are integers, the loss is at least one for both $j=2$ and $j=3$.
+
+To produce $L$, use the row of bounds as $B_1,\ldots,B_7$, put $B_0=h+B_1$ (the constant mask contributes one on every surviving cell), $B_8=B_9=0$, and use $B_{i-1}-2B_i+B_{i+1}$ copies of $i$ for $1\le i\le8$. These numbers are nonnegative and sum to $h$, as verified in the checker. In the first case check only $h=7k-6$ and add as many ones as necessary for larger $h$. These can only improve the strict inequality $\sum_L V(\ell)<h$ because $V(1)<1$. This construction gives (I.3).
+
+\subsection*{The case $p=5$}
+
+If at least two digits are left at 5, use two at 3 and two at 5, deleting one cell for the modulus 15. The corresponding list $L$ is $(4,2,2)$. On the three remaining cells the first hinge is at most $2+2+1=5$. The second and third hinges are at most 2 and 1 by full-grid alignment. Thus (I.3) applies in this case too.
+
+\section{Arithmetic and comparison of prime lists}
+
+For $p\ge7$ the remaining primes are those starting at 7 with $p$ omitted. A bound for a list of coordinate sizes also works when each coordinate is enlarged. To see this, restrict the enlarged coordinates to the smaller digit sets, relabel the remaining digits and discard empty masks. Different supports remain different and any surviving cover remains a cover. This is only a restriction of a product of finite sets. It does not require a divisibility relation between the old and new coordinate sizes. In particular omitting 11 is a sufficient test for omitting either 7 or 11. Omitting 23 is sufficient for omitting any prime from 13 to 23. For larger $p$ we use the entire list. For $p=5$ we also use the entire list.
+
+The checker uses thresholds specified by the lists named \texttt{STARTS} in \texttt{verify-repeated-prime.py}, one for each omission. In increasing prime order starting at rank zero, take $t=2^e$ where $e$ is the number of listed ranks no greater than the current one. Above 20000 take $t=\lfloor(q-1)/3\rfloor$. All the inequalities $1\le t<q$ are checked. The following are upper bounds, rounded up.
+
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+Omission & $V(1)$ & $V(2)$ & $V(4)$ & $V(8)$ \\\midrule
+None & 0.011049839 & 0.187096826 & 2.021325676 & 9.417773534 \\
+11 & 0.003586610 & 0.072686045 & 1.246135927 & 6.548959550 \\
+23 & 0.006379190 & 0.128682313 & 1.684308314 & 8.296360780 \\
+\bottomrule\end{tabular}\end{center}
+
+Use $V(3)\le(V(2)+V(4))/2$ by convexity. The multiplicities of 5, 6 and 7 in all the lists are zero. The check gives upper bounds on the right side of (I.4) divided by $h$ as follows.
+
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+Repeated prime & Assumed remaining width & First case & Disjoint case \\\midrule
+5 & 2 & 0.798506443 & --- \\
+7 or 11 & 3 & 0.973817565 & 0.991339504 \\
+13 to 23 & 4 & 0.983793869 & 0.975826836 \\
+At least 29 & 5 & 0.987107846 & 0.970350796 \\
+\bottomrule\end{tabular}\end{center}
+
+To verify the diagonal the checker stores upper bounds at every power of two through $P$. Formula (I.2) is nondecreasing in the two values $V(x),V(2x)$ separately. Thus upper rounding on both inputs is valid, including when the displayed difference of the two rounded inputs is smaller than the true difference. For $x\ge P$ every threshold is below $x$. The diagonal there has exactly the form $Ax-B+C(x/P)^3$. Initially $(A,B,C)=(0,0,3P)$. Prepending a prime increases the three coefficients by $(A+1)/(q-t),t/(q-t),7C/(q-t)$ respectively. Bound $A,C$ upwards and $B$ downwards. The scale is $10^{22}$ and no decision is based on floating point.
+
+Each entry of the last table contradicts (I.4). If a prime appears $m$ times, there are at least $p-m$ free digits. The impossible widths give the claimed lower bounds. For example a prime $p\ge29$ can have at most four free digits, so at least $p-4$ uses are required.
+
+\paragraph{Independent arithmetic check.}
+The first calculation uses \texttt{verify-repeated-prime.py}. A separate C++ check enumerates 55 normalized placements at each of the three widths. For its top grid point it uses $V(2x)\le8V(x)$ at $x\ge P$, which follows inductively from (I.2) since $2x-t\le8(x-t)$ there. This yields upper bounds $0.991361$, $0.983815$ and $0.987130$ for widths 3, 4 and 5 respectively.
+
+\clearpage
+\setcounter{section}{0}
+\renewcommand{\theHsection}{second.\arabic{section}}
+\renewcommand{\thesection}{II.\arabic{section}}
+\part*{II. The exact value at seven}
+
+\section{The upper bound}
+
+Here is a small construction for checking the direction $\tau_7\le6$ independently. Use residues 1 through 6 modulo 7. On the surviving digit 0 modulo 7, remove 1 and 2 modulo 3 using 3 and 21. On the remaining digits 0 at both 3 and 7, use $5d$, $d\mid21$, to remove 1 through 4 modulo 5. At each step the additional factors in $d$ specify digit zero. Every survivor is now 0 modulo 105.
+
+For every nonempty support in $\{11,13,17\}$ we can use up to eight tuples of digits. Multiply its product by different divisors of 105, with zero on the additional factors. Use the eight largest digits on each of the three singleton supports, leaving the box of digits
+\[
+                   0\le i<3,\qquad 0\le j<5,\qquad 0\le k<9.
+\]
+On $(i,j)$ delete all eight pairs with both entries positive. On $(i,k)$ delete $i=0$, $0\le k\le7$. On $(j,k)$ delete $j=0$, $1\le k\le8$. This leaves four points $(0,j,8)$ with $1\le j\le4$ and two points $(i,0,0)$ with $1\le i\le2$. Use the triple support for these six points. The Python program checks all 255,255 residues of the period and verifies that the 66 classes use 61 distinct moduli, with only 7 repeated.
+
+\section{The surviving low digits}
+
+Suppose at most five classes of modulus 7 are used. By the Chinese remainder theorem every choice of one digit per prime used in the system occurs. Restrict to two digits at 3, four digits at 5 and two digits at 7 which avoid their pure classes. Call this box $I\times J\times K$. A modulus involving only these primes and at least two of them deletes at most a line or a point. Complete these deletions arbitrarily if any are missing. By relabeling each coordinate separately, the lines can be taken to be
+\[
+                  (0,0,*),\qquad(a,*,0),\qquad(*,b,c)
+\]
+where $a,b,c\in\{0,1\}$. The point $(u,v,w)$ is arbitrary. Denote the remaining set by $H(abcuvw)$.
+
+Every one of these $8\cdot16=128$ sets contains a copy of at least one of the following sets, allowing permutations of the digits and interchange of the two binary axes.
+
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}\toprule
+Name & Cells & Maximal count vectors \\\midrule
+111010 & 7 & 407 \\
+111020 & 7 & 344 \\
+111021 & 7 & 442 \\
+011021 & 8 & 527 \\
+\bottomrule\end{tabular}\end{center}
+
+The checker tests containment by trying all these maps. Restrict to the copy. Interchanging binary axes is legitimate because the three coordinates enter the remaining count bounds only through which digits agree.
+
+Let $d>1$ be a product of later primes. There is at most one class for each of the eight moduli $ed$ with $e\mid105$. Its restriction to $H$ specifies one digit tuple on the subset of the three axes indexed by $e$. It therefore adds a vector of zeros and ones, with a one exactly where the tuple matches. The empty subset gives the constant one vector. A missing class or a tuple which never matches may be replaced by a mask that does. Thus the vector of projected counts is coordinatewise at most an element of a finite set $Q$ of maximal sums of these eight masks. The checker forms $Q$ by adding the masks one subset at a time. A dominated partial sum can be discarded since every subsequent addition is still available to the larger partial sum.
+
+The next two sections give an upper estimate for the contribution of later congruences on a single cell. Section II.5 combines those estimates on $H$.
+
+\section{A price for each later modulus}
+
+Section I.1 gives the necessary comparison. For a suffix of primes and capacities $N_d\ge1$ at the nonempty squarefree products $d$ of that suffix, a covering requires $\Phi(N)\ge1$. The cost $\Phi$ is increasing and has increasing differences in nonnegative directions. We write $V(h)=\Phi(h\mathbf1)$.
+
+We recall its definition. Beyond $P=2^{20}$ use the cubic comparison with starting diagonal $3h^3/P^2$. The dyadic estimate in Part I still applies at 20 because $\exp(21/20)<3$ and $48/20<3$. For instance $e<11/4$ by its factorial series and $\exp(1/20)\le20/19$ by the geometric series. As in Part I the actual cubic cost can be enlarged to have this exact diagonal.
+
+Prepend primes in decreasing order. If $p$ is being prepended, put $x=N_p$, $A=(N_d)$, $B=(N_{pd})$ over nonempty products from the later suffix, $U=\Phi(A)$ and $\Delta=\Phi(A+B)-U$. For an integer threshold $1\le t<p$ the new cost is
+\[
+ U+\begin{cases}
+ \max\{\Delta/(p-x),\ \Delta/(p-t)-(t-x)/(p-x)\}, & x<t,\\
+ (\Delta+x-t)/(p-t), & x\ge t.
+ \end{cases}                                                     \tag{II.1}
+\]
+It is nondecreasing in $U$ and in $U+\Delta$ separately. This is immediate from the nonnegative coefficients of both costs in each affine expression. For fixed $x$ this lets us replace the two suffix costs by upper bounds. The proof of increasing differences in Part I applies to any increasing suffix function with increasing differences.
+
+For the part of the calculation with independent prices we use
+\[
+                 \Phi(N)\le b_0+\sum_{d>1} f_d(N_d),
+                 \qquad f_d(1)=0.                                  \tag{II.2}
+\]
+The prices $f_d$ are nondecreasing functions with nondecreasing successive differences. Between consecutive integers use linear interpolation, so each price extends to a nondecreasing convex function and their sum has increasing differences. We need (II.2) only on a finite range of integers $1\le N_d\le M$. We can take finitely many actual nonempty suffix labels together with all their needed projections, and set other capacities to 1. An upper estimate that includes extra nonnegative prices also works.
+
+\subsection*{Starting (II.2) at a suffix cut}
+
+Raise all the capacities simultaneously from $j$ to $j+1$ by unit moves in a fixed order. Charge a label its own increment along that path. For any target array, omit moves beyond the target. The retained increments can only decrease, by increasing differences. The increments of each label in consecutive layers are nondecreasing, for the same reason. This proves (II.2) with $b_0=V(1)$. The sum of the prices on a constant array is $V(h)-V(1)$. For a countable set of labels one can enumerate the labels in each layer and take increasing limits. The cubic sum has this continuity by monotone convergence, and each finite use of (II.1) preserves it.
+
+On the integer mesh consisting of $1,3,5,7$ times powers of two, through $M$ a power of two, interpolate each price linearly between consecutive knots. Convexity makes this an upper estimate. Each interpolated price is a nonnegative sum of hinges $(h-j)_+$ with $j$ a knot below $M$. For $j=1$ its coefficient is the first chord slope. At other knots the coefficient is the increase of consecutive chord slopes. The total coefficient across all labels is therefore determined by the same differences of slopes of $V$. The checker bounds it above using upper endpoints for the right slope and lower endpoints for the left slope. We may add the excess as an extra nonnegative hinge at any label. We may also increase the constant $b_0$ to its computed upper bound.
+
+Call the resulting finite list of functions \emph{rays}. More explicitly, after interpolation and enlargement we can write
+\[
+    f_d(h)=\sum_{\nu=1}^R \lambda_{d,\nu} f^{(\nu)}(h),
+   \qquad \lambda_{d,\nu}\ge0,\qquad \sum_d \lambda_{d,\nu}=1 .
+\]
+Each initial ray $f^{(\nu)}$ is a hinge multiplied by its total coefficient. For a positive total, divide each label's coefficient by the total to obtain its share $\lambda_{d,\nu}$. Omit a ray with zero total. The shares are independent of $h$. We do not need their values, only the fact that the same shares work at every argument.
+
+\section{Keeping the prices together through more primes}
+
+Suppose (II.2) applies up to $2M$ with rays $f$, and prepend $p$. Put
+\[
+ c_j=(p-\min(j,t))^{-1},\qquad D(j)=\sum_f \{f(2j)-f(j)\}.
+\]
+For the few primes transferred by prices, the checker verifies $D(j)\le p-t$ for $1\le j\le t$. This condition is used only in the following transfer, not in the evaluation of (II.1) at the more distant primes.
+
+Substitute the right side of (II.2) for the suffix cost in (II.1). The new cost still has increasing differences, so apply the same layer argument. From level $j$ to $j+1$, raise first every entry of $B$, next every entry of $A$, then $x$. At $j<t$ during this path the substituted $\Delta$ is at most $D(j+1)$ by increasing differences, so the first branch inside the maximum applies. We get constant $b_0+c_1 D(1)$. With $r_i=f(i+1)-f(i)$ the increments for the three types of moves are
+
+\begin{center}\small
+\begin{tabular}{@{}lc@{}}\toprule
+Move & Increment at level $j$ \\\midrule
+$B$, one ray $f$ & $c_j r_{2j}$ \\
+$A$, one ray $f$ & $(1-c_j)r_j+c_j r_{2j+1}$ \\
+Pure $p$, all rays together & $(c_{j+1}-c_j)D(j+1)+\mathbf1_{j\ge t}/(p-t)$ \\
+\bottomrule\end{tabular}\end{center}
+
+The two countable sweeps converge because $\sum_d f_d(2M)=\sum_{f\text{ a ray}} f(2M)<\infty$. A target that differs from the all-ones array in finitely many entries retains only finitely many moves. The general bounded case follows by increasing limits.
+
+The first two expressions act linearly on the ray, preserving its distribution over labels, with the labels in the first line now multiplied by $p$. The last expression defines a single price at $p$. Summing increments from 1 produces a new collection of rays, vanishing at 1. In particular, it is valid to take one maximum for the whole function belonging to a ray. Allowing different placements at each of its increments would lose information.
+
+\subsection*{Exact bounds in the arithmetic check}
+
+Number primes from 11 with index zero. At primes below 17500 put $t=2^{1+m}$, where $m$ counts the following ranks at most the current index.
+\[
+               0,3,7,15,28,50,90,158,280,506,922,1699.
+\]
+Override $t$ at 17 by 5. For larger primes use $\lfloor(p-1)/3\rfloor$. The first few pairs $(p,t)$ are $(11,4),(13,4),(17,5),(19,8),(23,8),(29,8),(31,8),(37,16)$. The 11 threshold is unused because that prime is always handled explicitly.
+
+For a cut index $e$, start the prices in Section II.3 at the suffix beginning at index $e$ with $M=8\cdot2^e$. The checker calculates $V$ there on the indicated mesh. For $h\ge P$ the diagonal has the form
+\[
+                       A h-B+C(h/P)^3.
+\]
+It starts at $(A,B,C)=(0,0,3P)$ and the increments when prepending a prime are $(A+1)/(p-t)$, $t/(p-t)$ and $7C/(p-t)$ respectively. Use both upper and lower bounds on those coefficients. For $h<P$ use (II.1) with $U=V(h)$ and $\Delta=V(2h)-V(h)$, rounding both input values in the same direction by monotonicity. The mesh through $2P$ is closed under doubling the needed arguments below $P$. All interval calculations use the integer scale $10^{24}$.
+
+Starting from the upper hinge coefficients, use the table of this section with rational numbers until reaching index 1 or 2. Round the final constant and each unit increment of every ray upwards to multiples of $10^{-9}$. This preserves convexity and gives (II.2) with upper prices on $1,\ldots,16$ for index 1 or $1,\ldots,32$ for index 2. We use cut indices 3 through 6 at index 1 and 5 through 7 at index 2.
+
+\section{Two anchored primes}
+
+Fix $X,Y\in Q$ dominating the projected counts at the exact suffix labels 11 and 13. Write $a=11-X$ and $b=13-Y$ coordinatewise on $H$. In each low cell we can select $a$ digits at 11 and $b$ at 13 avoiding the pure projections. These selected sets can depend on the cell. For the classes projecting to $11\cdot13$ take a dominating vector $Z\in Q$. Remove exactly $Z$ points of the rectangle in each cell, including all the actual hits. This is possible since $1\le Z\le8$ and $ab\ge15$ everywhere.
+
+At a later label $d>1$ write $A,B,C,D\in Q$ for vectors bounding the counts at $d,11d,13d,143d$ respectively. At an individual low cell a class for $d$ acts throughout the rectangle, a class involving one of 11 or 13 acts on a single line and a class involving both acts at a single point. We can pad the numbers to $A,B,C,D$ with arbitrary further masks. In particular an extra constant mask can make the count at least one everywhere. This is an upper estimate independent of the actual placement and does not have to be realizable by new distinct moduli.
+
+For an increasing convex price $f$, the sum over an intact rectangle is maximized by putting all the masks using 11 on a common digit there, and similarly at 13. Indeed, fix the other digit. Bringing two nonnegative increments to the same position only increases the sum by convexity. A common choice can be made across all the other digits. Repeating on the second axis aligns the line masks and the point masks. On the removed points the padded price was at least $f(A)$ per point. We thus have the following upper bound for the total on the remaining points,
+\[
+ ((a-1)(b-1)-Z) f(A)+(b-1)f(A+B)+(a-1)f(A+C)+f(A+B+C+D).
+\]
+Here and below functions of vectors act coordinatewise. Use $Z\ge1$ in the coefficient of $f(A)$, and bound the last term by $\tfrac14\bigl(f(4A)+f(4B)+f(4C)+f(4D)\bigr)$ by convexity. Let $G_f(A,B,C,D)$ denote the resulting expression. The common $A$ in both pair terms is essential.
+
+For weights $w\ge0$ on $H$, take the ordinary dot product with $w$. A cover would require
+\[
+ \begin{aligned}0\le{}& -(1-b_0)\langle w,ab\rangle
+       +(1-b_0)\max_{Z\in Q}\langle w,Z\rangle
+       \\ &+\sum_f\max_{A,B,C,D\in Q}\langle w,G_f(A,B,C,D)\rangle .       \end{aligned}\tag{II.3}
+\]
+Indeed the cost (II.2) is at least one at every remaining point, as that point must have a covering on all the later primes. Sum those inequalities over the points and the low cells. To bound each ray's contribution, apply its displayed maximum separately to every physical label carrying a fraction of that ray. The fractions are nonnegative and sum to one. Thus a single maximum suffices for their total. Different rays can take their maxima at different placements. Unused labels can be kept at capacity 1. They have zero price there, and their assigned shares can still be bounded by the same nonnegative maxima. Indeed $(a-1)(b-1)-1\ge7$ and all prices are nonnegative. The sum over even the unused shares converges by the finite total at the upper endpoint.
+
+The term with $Z$ is maximized separately only after the subtraction of at least one $f(A)$ per cell. The checker verifies $0\le b_0\le1$, so replacing $\langle w,Z\rangle$ by its maximum is an upper estimate. Rounding $b_0$ upwards is safe since $ab-Z\ge7$ in every cell.
+
+The check also uses the simpler inequality keeping only 11. Fix $X\in Q$, use $a=11-X$, and calculate (II.2) on the suffix beginning at 13. The same reasoning with a single line of digits gives
+\[
+   0\le -(1-b_0)\langle w,a\rangle+
+   \sum_f\max_{A,B\in Q}
+      \langle w,(a-1)f(A)+f(A+B)\rangle.                              \tag{II.4}
+\]
+If (II.4) fails for any weights the given $X$ is excluded without considering $Y$.
+
+\subsection*{The finite maximum}
+
+The checker multiplies the two inequalities by $4\cdot10^9$. For a fixed $A$, optimize $B$ and $C$ separately, then maximize the $D$ term on its own. Each pair term admits the midpoint bound $2f(A+B)\le f(2A)+f(2B)$. The resulting separated scores are upper bounds that can skip losing choices. For choices that remain in contention subtract the exact midpoint differences in both pair terms. A lower bound for pruning is obtained by taking $A=B=C$. In audit mode selected maximizations are recalculated using the original sums with no pruning.
+
+For the first grid, interchanging the digits 2 and 3 of the middle axis induces the permutation $(0\ 2)(1\ 3)(5\ 6)$ of the zero-based lexicographic list of cells. The checker verifies the permutation preserves $Q$ and needs only one representative under its simultaneous action on $X,Y$.
+
+In each certificate, coordinates follow lexicographic order on cells. A record gives $X$, a cut index and a vector $v$. A positive index selects (II.4) with $w=v$. Zero selects (II.3) for every required $Y$. In that case the default cut is 5 and the weights are
+\[
+ w_i=\left\lfloor \frac{v_i\,r_{Y_i}}{5000(11-X_i)}+\frac12\right\rfloor,\qquad
+ (r_1,\ldots,r_8)=(8415,8866,9387,10000,10732,11628,12754,14229).
+\]
+A line prefixed by a minus sign overrides the cut and the weights for the specified $Y$. These choices supply candidate witnesses. Their derivation is immaterial because the checker evaluates the signed excess directly for every required case. It rejects a missing or unused record, an invalid weight or a nonnegative excess.
+
+Each tested weight is at most 25,000. There are at most eight cells, and $ab\le120$. The sum of the largest prices over all rays is checked to be at most $50\cdot10^9$. Thus even the sum of all absolute charges in the positive part is at most $8\cdot25000\cdot480\cdot50\cdot10^9$, with the constant and mixed terms together bounded by $8\cdot25000\cdot512\cdot10^9$. Their sum fits signed 64-bit arithmetic. The potentially negative midpoint adjustments also fit as each is bounded in magnitude by the two separated terms it corrects.
+
+\subsection*{Outcome}
+
+The table records the strict margin after division by $4\cdot10^9$ times the weighted number of cells in the intact rectangles or lines. The last column is rounded down.
+
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+Grid & Tests of (II.4) & Tests of (II.3) & Minimum margin \\\midrule
+111010 & 7 & 80,613 & 0.000388954 \\
+111020 & 262 & 28,208 & 0.000045687 \\
+111021 & 382 & 26,520 & 0.000123675 \\
+011021 & 527 & 0 & 0.009900256 \\
+\bottomrule\end{tabular}\end{center}
+
+All tested excesses are strictly negative. For every possible $X$ either (II.4) is contradicted or (II.3) is contradicted at every possible $Y$. Thus no surviving set from Section II.2 admits a cover. This proves the claimed lower bound within the stated computer-assisted argument.
+
+
+\section*{Reproducibility and scope}
+The \href{https://github.com/Stroudmj00/squarefree-odd-coverings}{public repository} contains the source, certificates and replay commands. The Python script \texttt{verify-tau-seven.py} checks the period and builds the price tables. The C++ verifier tests the weights. Its optional audit repeats eight selected maximizations without pruning.
+
+The eight-mask bound uses squarefreeness. Allowing $9d$ as well as $3d$ and $d$ introduces a further digit at 3 and can invalidate the bound.
+
+\paragraph{AI assistance and review status.}
+OpenAI Codex helped develop the arguments, find weights, write the software and draft this paper. Gemini 4 Neon High in Google Antigravity reviewed the argument and code without testing the weights or running the checker. The replay requires no AI. Both proof and software await independent review.
+
+\begingroup\small\setlength{\parskip}{0pt}
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}
+\bibitem{dist} P. Balister, B. Bollob\'as, R. Morris, J. Sahasrabudhe and M. Tiba.
+On the Erd\H{o}s covering problem: the density of the uncovered set.
+\href{https://arxiv.org/abs/1811.03547}{arXiv:1811.03547}.
+\bibitem{square} P. Balister, B. Bollob\'as, R. Morris, J. Sahasrabudhe and M. Tiba.
+The Erd\H{o}s--Selfridge problem with square-free moduli.
+\href{https://arxiv.org/abs/1901.11465}{arXiv:1901.11465}.
+\bibitem{bispels} C. Bispels, M. Cohen, J. Harrington, J. Lowrance, K. Pontes, L. Schaumann and T. W. H. Wong.
+A further investigation on covering systems with odd moduli.
+\textit{Discrete Mathematics} 349 (2026), 115013.
+\href{https://doi.org/10.1016/j.disc.2026.115013}{doi:10.1016/j.disc.2026.115013}.
+\bibitem{dai} X. Dai, H. Li, J. Li and S. Yi.
+On the moduli of distinct covering systems.
+\href{https://arxiv.org/abs/2611.15110}{arXiv:2611.15110} (2026).
+\bibitem{hsw} J. Harrington, Y. Sun and W. H. T. Wong.
+Covering systems with odd moduli.
+\textit{Discrete Mathematics} 345 (2022), 112936.
+\href{https://doi.org/10.1016/j.disc.2022.112936}{doi:10.1016/j.disc.2022.112936}. \href{https://arxiv.org/abs/2104.00602}{arXiv:2104.00602}.
+\end{thebibliography}
+\endgroup
+\end{document}

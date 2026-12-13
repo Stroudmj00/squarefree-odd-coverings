@@ -1,0 +1,3 @@
+# Preserve the byte sequences listed in SHA256SUMS.txt on every platform.
+* text=auto eol=lf
+*.pdf binary
