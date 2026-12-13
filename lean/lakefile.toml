@@ -4,3 +4,8 @@ defaultTargets = ["Audit"]
 
 [[lean_lib]]
 name = "Audit"
+
+[[lean_lib]]
+name = "Weighted"
+precompileModules = true
+moreLeancArgs = ["-O3"]

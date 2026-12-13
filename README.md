@@ -10,9 +10,17 @@ For any odd prime $p$, let $\tau_p$ count the minimum number of occurrences of $
 
 **Review status.** This is an unrefereed, AI-assisted research draft. It addresses the squarefree variant in Question 1.5 of Harrington, Sun and Wong. Erdős problem #7 remains outside the scope of this result. Reports of earlier work and corrections to the argument or software are welcome in [Issues](https://github.com/Stroudmj00/squarefree-odd-coverings/issues).
 
+## Lean verification
+
+[Read the definitions](lean/Audit/Signed.lean) · [Inspect the theorems](lean/Audit/Review.lean) · [Reproduce the checks](lean/README.md#reproduction)
+
+The formalization proves $\tau_7=6$ and $\tau_p\ge p-4$ for every odd prime, with the stronger lower bounds in the paper's table. The [mathematical reductions](lean/Audit/Implications.lean) and the six-use construction use only standard Lean axioms. The lower bounds also rely on Lean's native compiler and runtime for the large finite checks. The [dependency audit](lean/checks/Trust.lean) identifies the computations used for each claim.
+
+The signed-residue formulation is proved equivalent to the internal divisibility formulation. The original Python and C++ checks remain available separately. The formalization verifies the bounds and leaves the review of novelty and the manuscript to readers.
+
 ## Contents
 
-- [Lean 4 formalization and verification instructions](lean/README.md) cover part of the argument. Lean verifies the six-use construction. The five-use exclusion and the uniform lower bound remain open in Lean.
+- [Lean 4 proofs and verification instructions](lean/README.md) cover the six-use construction, the exclusion of five or fewer uses, the uniform bound and the stronger small-prime bounds.
 - paper.pdf and paper.tex contain the manuscript and its LaTeX source.
 - tools/verify-repeated-prime.py checks the uniform bounds.
 - tools/audit-repeated-prime.cpp checks those bounds using separate arithmetic and finite enumeration.

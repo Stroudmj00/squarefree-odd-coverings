@@ -1,74 +1,93 @@
-# Lean audit of the squarefree odd covering draft
+# Lean proof of the squarefree multiplicity bounds
 
-**Partial formalization of [review-v1](https://github.com/Stroudmj00/squarefree-odd-coverings/tree/b952382f8a43957dc9b95571d8d6e9fe1500b01f).** Lean verifies the six-use construction and several parts of the lower-bound argument. The proposed exclusion of five uses and the uniform bound remain unproved in Lean. See [the remaining steps](#route-to-a-complete-lower-bound).
+[Review the definitions](Audit/Signed.lean) · [Read the conclusions](Audit/Review.lean) · [See the finite obligations](Audit/Implications.lean) · [Reproduce the checks](#reproduction)
 
-## What is the theorem?
+This project formalizes the main claims and the stronger lower bounds in [Michael Stroud's review draft](../paper.pdf). The question is [Harrington, Sun and Wong, Question 1.5](https://arxiv.org/pdf/2104.00602#page=2). The manuscript is unrefereed.
 
-[Statement.lean](Audit/Statement.lean) represents a system by a list of congruences. A row covers an integer if its modulus divides the difference from its residue. The domain includes negative integers. A modulus must be odd, greater than one and divisible by no square of an integer at least two. Removing occurrences of the exceptional modulus leaves a list of moduli with no duplicates. Counting uses of 7 includes the first occurrence. Distinct multiples such as 21 do not count toward that number.
+| Claim | Lean declaration | Native computations |
+| --- | --- | ---: |
+| Six uses of 7 suffice | [`SignedCover.six_suffice`](Audit/Translation.lean) | 0 |
+| Five or fewer uses are impossible | [`SignedCover.no_five_or_fewer`](Audit/Review.lean) | 6 |
+| $\tau_7=6$ | [`SignedCover.tau_seven`](Audit/Review.lean) | 6 |
+| $\tau_p\ge p-4$ for every odd prime | [`SignedCover.uniform_lower`](Audit/Review.lean) | 1 |
+| All four claims together | [`SignedCover.headline`](Audit/Review.lean) | 7 |
+| All bounds in the proposed theorem, including $p=5,11,13,17,19,23$ | [`SignedCover.paper_bounds`](Audit/Review.lean) | 8 |
 
-The principal target is `OddCover.Exact 7 6`. Its two conjuncts are existence with six uses and impossibility with fewer. Lean has checked only the first conjunct. The general target is `OddCover.UniformClaim`. The additional small-prime claims must also be proved for a complete certification of all bounds in the draft. The comparison with unrestricted coverings uses separate results in the literature.
+These counts refer to distinct computations. The six for the lower bound at 7 are reused in the exact result. **The lower bounds use Lean's `native_decide` and depend on the compiler and runtime.** The upper bound and the proofs that the finite checks imply the bounds use only the standard Lean axioms. See [trust and review](#trust-and-review) below.
 
-## Checked milestones
+## What is minimized?
 
-| File | Checked conclusion | Scope |
-| --- | --- | --- |
-| [Upper](Audit/Upper.lean) | A covering with 66 classes and exactly six uses of 7 exists. | The proof treats every integer directly using congruences and explicit divisibility witnesses. |
-| [Deletion](Audit/Deletion.lean) | Removing any row from this particular list leaves an integer uncovered. | Changing the other rows remains possible. |
-| [Grid](Audit/Grid.lean) | All 128 normalized layouts contain a relabeled copy of one of four templates. | Digit swaps, permutations, distinct images and containment are checked. |
-| [Select](Audit/Select.lean) and [LowGrid](Audit/LowGrid.lean) | Every hypothetical cover using 7 at most five times forces one of the four templates. | Includes fewer than five uses, missing rows, repeated residues and arbitrary finite lists of moduli. |
-| [Stride](Audit/Stride.lean) and [Projection](Audit/Projection.lean) | Restricting to a surviving progression of positive stride q gives another covering of all integers. Each new modulus is the old modulus divided by its gcd with q. | The proof preserves oddness, squarefreeness and coprimality with the eliminated factors. It is used at 105 and 143. |
-| [Masks](Audit/Masks.lean) and [Relabel](Audit/Relabel.lean) | Every surviving projected modulus has at most eight contributing original moduli. Interchanging the two binary axes permutes the eight masks. | The row for each possible original modulus fixes a common digit tuple across cells. |
-| [Patterns](Audit/Patterns.lean) and [Prune](Audit/Prune.lean) | For each label a single maximal count vector dominates its counts in all cells. Discarding dominated partial sums preserves that property. | The Lean enumerator has a soundness and completeness proof up to equality on the grid. The original C++ program is outside the proof. |
-| [Window](Audit/Window.lean) | For common candidates X, Y, Z, select exactly 11−X and 13−Y digits and remove exactly Z pairs in every cell. | Repeated hits cause no problem. At least seven points survive in each cell. |
-| [Charges](Audit/Charges.lean) and [Pricing](Audit/Pricing.lean) | Each surviving point has a covering with moduli coprime to 15015. For each later label the four types of contributions obey the rectangle price bound. | Applies to integer prices that are increasing, discretely convex and nonnegative at positive arguments. |
-| [Single](Audit/Single.lean) | At any odd prime the slices over free digits are covers. Their row counts give the single-line price bound. | At 11 this supplies the geometric estimate for (II.4) on the same digits used for the two-prime bound. |
-| [Prepend](Audit/Prepend.lean) | The rational step in (I.2) is necessary for actual coverings if the suffix price is necessary, nonnegative, monotone and has increasing differences. | Labels at most one or divisible by the current prime are excluded from the two suffix vectors. The proof of preservation is in Preserve. |
-| [Reduction](Audit/Reduction.lean) | Any hypothetical five-use covering implies `OddCover.Anchor.Obstruction` on one of the four grids. | The derivation starts from the statement over the integers. Proving that every such obstruction is impossible remains open in Lean. |
-| [PrimeStep](Audit/PrimeStep.lean) | The free-digit calculation and necessity of the threshold formula (I.2). | Assumes a monotone cost with increasing differences, coverage on free digits and the capacity inequalities. |
-| [Tail](Audit/Tail.lean) | A rational cubic bound, its diagonal update, a product bound for a block and a backward estimate between blocks. | These estimates feed into the finite tail construction. |
-| [Path](Audit/Path.lean) | Clipping a common path gives the required cost upper bound when increments are increasing. | Used in the hinge comparison and the construction of independent prices. |
-| [Rectangle](Audit/Rectangle.lean) | The single-line compression bound and the rectangular upper bound through deletion and the four-term convexity inequality in II.5. | This holds for a nondecreasing discretely convex integer price on natural arguments. The weighted sum over labels, grids and rays remains. |
-| [Slope](Audit/Slope.lean), [Blend](Audit/Blend.lean) and [Preserve](Audit/Preserve.lean) | The threshold step preserves nonnegativity, monotonicity, increasing differences and necessity. | The pure-coordinate step uses exact finite differences, including the change of branch. |
-| [Finite](Audit/Finite.lean), [Cubic](Audit/Cubic.lean) and [Diagonal](Audit/Diagonal.lean) | Build a necessary cubic cost on finite prime lists and compute its exact diagonal. | This proof uses finite recursion in place of the probability argument in the paper. |
-| [PrimeCount](Audit/PrimeCount.lean), [Block](Audit/Block.lean) and [TailBound](Audit/TailBound.lean) | For n = 2^j, at most 2n/j primes lie in (n, 2n]. For j ≥ 20 the tail coefficient is at most 3/n². | Includes the binomial estimate, all dyadic intervals, and the extra nonnegative term making the diagonal exact. |
-| [Hinge](Audit/Hinge.lean), [Rounds](Audit/Rounds.lean) and [Majorize](Audit/Majorize.lean) | Derive the cost comparison from the hinge inequalities (I.3). | The proof charges a common path by coordinate and avoids a separate sorting argument. |
-| [Support](Audit/Support.lean) and [Comparison](Audit/Comparison.lean) | (I.3) implies (I.4) for every finite family of projected coverings and any valid prime schedule. | The proof constructs its own finite support, with no fixed upper bound on the row moduli. |
-| [Fees](Audit/Fees.lean) and [Independent](Audit/Independent.lean) | Prove (II.2) before interpolation, with one convex price per label, and the midpoint comparison for the diagonal. | Prices are shared across all coverings up to an arbitrary common bound. |
-| [Intervals](Audit/Intervals.lean), [Coefficients](Audit/Coefficients.lean) and [Table](Audit/Table.lean) | Prove both rounding directions and a finite table algorithm for any mesh closed under required doublings. | This validates the recurrence. Computing the paper's full prime schedules in the kernel is still outstanding. |
-| [TableCheck](Audit/TableCheck.lean) | A three-prime test at 3 and 12, plus a negative control with a missing doubling partner. | This is a regression test on a short list. |
-| [Signs](Audit/Signs.lean) | All seven Part I lists have the required hinge values and strict signs at the printed endpoint bounds, even after padding with ones. | `exclude` requires proofs of the four endpoint bounds and of the applicable grid hypotheses. |
+A system is a finite list of pairs $(m,a)$ with a natural modulus and an integer residue. Every integer must have the same remainder as at least one listed residue modulo its modulus. All moduli are odd, squarefree and greater than one. Each modulus other than $p$ occurs at most once. We count all entries with modulus exactly $p$, including the first. For example, a class modulo 21 contributes nothing to the count at 7.
 
-## Reading the reduction
-
-Start with [necessary_obstruction](Audit/Reduction.lean). For each grid, X, Y, Z and all the selected windows are fixed before the remaining label d or the price function is chosen. The four vectors A, B, C, D for d, 11d, 13d and 143d are then chosen once for the entire grid. The same A and B work in the single-prime estimate, with the same digits selected at 11. One may vary the price among cells without changing those vectors. The function `gross` is four times the relaxed bound in Section II.5 of the paper, with the deletion coefficient weakened using Z ≥ 1. The returned coverings may still have arbitrarily many primes in their moduli.
+- [Signed](Audit/Signed.lean) states these rules without importing the implementation. [Minimum](Audit/Minimum.lean) constructs a cover using all $p$ classes modulo $p$ and proves that a least count exists. The fallback in `tau` is unreachable for every odd prime.
+- [Statement](Audit/Statement.lean) uses divisibility of differences, natural residue representatives and a no-duplicates test after deleting $p$. [Translation](Audit/Translation.lean) proves both descriptions realize exactly the same counts. It also proves equivalence of the two definitions of primality and of the minimum and lower-bound statements.
+- [Main](Audit/Main.lean) and [TableResults](Audit/TableResults.lean) give the internal theorems. [Review](Audit/Review.lean) translates them back to the signed formulation. The equivalent inequality $p\le\tau_p+4$ is included to make the meaning at $p=3$ explicit.
 
 ## Reproduction
 
-The Lean project uses Lean 4.29.1 and its standard library. Install that version with Lake and `leanchecker` available on your command path. The optional Python check below requires NumPy.
+Use a **fresh checkout of the entire repository** so the four text files under [certificates/tau-seven](../certificates/tau-seven) are available at their original relative paths. The pinned distribution is Lean 4.29.1 with Lake, its bundled toolchain and `leanchecker`. No Mathlib, external solver, Python program or C++ verifier is needed for the proof. Use a short checkout path if your Windows installation imposes path-length limits.
 
-Run the following in PowerShell from the local repository root.
+From the repository root in PowerShell, run
 
 ~~~powershell
 .\lean\verify.ps1
 ~~~
 
-With Lean 4.29.1 available on another machine, run these commands from this directory.
+On other systems, run these commands from `lean/`. The PowerShell script also checks every standard-axiom report in `Audit.lean` against an allowlist.
 
 ~~~sh
+export LEAN_NUM_THREADS=1
+unset LEAN_PATH
 lake build Audit
-lake env leanchecker -v Audit
-lake env lean Audit.lean
+lake env leanchecker -v Audit Weighted
+lake env lean -j1 -M 1450 Audit.lean
+lake env lean -j1 -M 1450 checks/Trust.lean
 ~~~
 
-[Audit.lean](Audit.lean) requests the axiom reports. The PowerShell script checks that each reported set is a subset of `propext`, `Classical.choice` and `Quot.sound`. On 13 December 2026 the build, the replay of 44 modules and the 94 named axiom checks passed. The replay uses Lean's own kernel. For independent review of a final claim, also use a separate specification and the [Lean validation guidance](https://lean-lang.org/doc/reference/latest/ValidatingProofs/).
+The checks are CPU intensive. Allow tens of minutes for a fresh build. The first grid can be quiet for many minutes. Subsequent builds can reuse the results in `.lake/`. To repeat the computations from scratch, use a new source checkout. The optional diagnostic `lake env lean -j1 -M 1000 checks/Cases.lean` counts the cases without repeating the weighted maximizations.
 
-## Optional check of the four counts
+## Trust and review
 
-Running each of the four Lean expressions in [checks/Counts.lean](checks/Counts.lean) with one thread reproduced the draft's counts. These are evaluations of the proved enumeration algorithm. The numerical equalities are outside the kernel proof. To reproduce from this directory, run `lake env lean -j1 -M 1000 checks/Counts.lean` after building.
+There are two parts to verification.
 
-| Grid | 111010 | 111020 | 111021 | 011021 |
-| --- | ---: | ---: | ---: | ---: |
-| Maximal vectors | 407 | 344 | 442 | 527 |
+1. **Mathematical implications.** [Implications](Audit/Implications.lean) gives the precise six closed Boolean equations sufficient for $\tau_7=6$ and the one sufficient for the uniform bound. It imports none of the native decisions. [Audit.lean](Audit.lean) requests 294 axiom reports for the construction, translations and reductions. [verify.ps1](verify.ps1) rejects an axiom outside `propext`, `Classical.choice` and `Quot.sound` in these reports.
+2. **Finite evaluations.** The declarations in the next table use `native_decide`. In Lean 4.29.1 each introduces a named native dependency. [Trust.lean](checks/Trust.lean) collects the transitive axioms and rejects missing or additional native dependencies, placeholders and unexpected axioms in the final theorems. It prints the principal types and axiom reports. Kernel replay checks the proof terms. Rebuilding from source runs the native computations again. Neither procedure independently verifies the compiler.
+
+| File | Closed computation |
+| --- | --- |
+| [Uniform](Audit/Uniform.lean) | The common prime schedule and four endpoints for the uniform inequality and the stronger bound at 5. |
+| [CutEvaluation](Audit/CutEvaluation.lean) | The suffix interval computations for all five sets of interpolation points. |
+| [PriceEvaluation](Audit/PriceEvaluation.lean) | Five price constructions, their transfers, convexity and final rounding checks. |
+| [First](Audit/SearchFirst.lean), [Second](Audit/SearchSecond.lean), [Third](Audit/SearchThird.lean), [Fourth](Audit/SearchFourth.lean) | One complete coefficient and weight search check on each canonical grid. |
+| [SmallEvaluation](Audit/SmallEvaluation.lean) | Five additional schedules for the stronger claims at 11, 13, 17, 19 and 23. |
+
+The formalization proves the stated bounds. It uses a different derivation in places. It does not audit every line of prose, establish novelty, verify the cited unrestricted constructions or settle the unrestricted odd covering problem. Independent mathematical review is welcome.
+
+## How the proof works
+
+**The construction.** [Upper](Audit/Upper.lean) verifies a 66-row covering with exactly six uses of 7 by explicit divisibility arguments on arbitrary integers. [Deletion](Audit/Deletion.lean) proves this particular list is irredundant. Irredundancy by itself would say nothing about other lists.
+
+**The common estimate.** [Prepend](Audit/Prepend.lean), [Preserve](Audit/Preserve.lean) and [Finite](Audit/Finite.lean) build a necessary cost for a finite list of primes. [PrimeCount](Audit/PrimeCount.lean) and [TailBound](Audit/TailBound.lean) handle the tail by a binomial estimate on dyadic blocks. [Comparison](Audit/Comparison.lean) proves the hinge comparison, including construction of a support large enough for each actual collection of coverings. [Sieve](Audit/Sieve.lean) proves that the computed prime schedules contain exactly the required primes up to the cutoff. [Table](Audit/Table.lean) verifies the interval recurrence. In particular, the cutoff is independent of the size of the moduli in a covering.
+
+For the uniform result, [WideRows](Audit/WideRows.lean) and [WideMasks](Audit/WideMasks.lean) restrict a hypothetical covering to surviving digits at 3, 5 and $p$. [WideHinge](Audit/WideHinge.lean) bounds the excess of the projected counts above every integer threshold. [WideCompare](Audit/WideCompare.lean) excludes coverings with at most $p-5$ occurrences for $p\ge 7$. [WideEndpoints](Audit/WideEndpoints.lean) uses one schedule through $2^{20}$ and a proved tail estimate. The manuscript's Part I calculation uses $2^{22}$. The shorter schedule suffices for these inequalities. The other table entries use [Five](Audit/Five.lean) and [SmallPrimes](Audit/SmallPrimes.lean).
+
+**The sharper bound at 7.** The argument starts with any cover using 7 at most five times. There is no restriction on its length or on the number of prime factors.
+
+1. [Grid](Audit/Grid.lean) and [Select](Audit/Select.lean) reduce the 128 normalized layouts to four representatives. [Prune](Audit/Prune.lean) generates the maximal placement count vectors and proves that they dominate every possible placement. The argument permits missing rows and repeated residues.
+2. [Window](Audit/Window.lean) chooses the free digits at 11 and 13. [Pricing](Audit/Pricing.lean) and [Single](Audit/Single.lean) bound charges for a common choice of placements. [Frames](Audit/Frames.lean) combines these bounds. In particular, the same vector for $d$ occurs in the two mixed terms involving $11d$ and $13d$. This is the shared-placement condition in (II.3).
+3. [Independent](Audit/Independent.lean), [Chords](Audit/Chords.lean) and [StartingLaw](Audit/StartingLaw.lean) turn the suffix cost into convex prices. [Knots](Audit/Knots.lean) supplies proposed interval endpoints, checked by [CutCheck](Audit/CutCheck.lean). [Transfer](Audit/Transfer.lean), [Carry](Audit/Carry.lean) and [CertifiedBook](Audit/CertifiedBook.lean) verify the transfer through the earlier primes for all permitted counts.
+4. [Weighted](Weighted.lean) computes maxima with unbounded natural numbers. [WeightedBounds](Audit/WeightedBounds.lean) proves the validity of the pruning rules. [Revenue](Audit/Revenue.lean) keeps the shared placement when bounding both mixed terms. [WeightedSums](Audit/WeightedSums.lean) and [ExcludeFrame](Audit/ExcludeFrame.lean) prove that a strict inequality excludes the frame.
+5. [Search](Audit/Search.lean) reads the four weight files as proposed witnesses. The checker generates its own profiles. A missing required record or failed inequality makes the check fail. [Orientation](Audit/Orientation.lean) proves the simultaneous symmetry used on the first grid. [Exclusion](Audit/Exclusion.lean) combines all of the steps and rules out every cover with at most five occurrences, given the finite checks.
+
+| Grid | Maximal profiles | Single tests | Paired tests |
+| --- | ---: | ---: | ---: |
+| 111010 | 407 | 7 | 80,613 |
+| 111020 | 344 | 262 | 28,208 |
+| 111021 | 442 | 382 | 26,520 |
+| 011021 | 527 | 527 | 0 |
+| Total | 1,720 | 1,178 | 135,341 |
+
+The totals give 136,519 strict inequalities. [Cases.lean](checks/Cases.lean) checks these branch counts. [Counts.lean](checks/Counts.lean) only computes the profile counts. Neither diagnostic is an assumption of the theorems.
 
 ## Numerical challenge independent of Lean
 
@@ -81,12 +100,4 @@ Running each of the four Lean expressions in [checks/Counts.lean](checks/Counts.
 
 The original computation identified these inputs as attaining the smallest reported margins in their respective tests on this grid. The independent program rechecks those two inputs. It does not prove that the margins are minimal. The first input requires 79 × 344² = 9,348,544 scores. As a control, a looser estimate allowing the midpoint terms to maximize separately gives a positive upper bound for the same weights. It fails to certify the contradiction. All conclusions from this script are outside the Lean proof.
 
-## Route to a complete lower bound
-
-1. For Part I, derive the hinge hypotheses for the two-by-two grid and the variable-width three-dimensional grids from the original rows. Justify the omitted-prime comparison or certify the individual schedules directly. The final table signs are checked independently in Signs.
-2. Validate each prime list and threshold schedule, including omissions. Evaluate the intervals for the actual cutoffs 2^22 and 2^20, and prove that the endpoints imply the numerical hypotheses. The short numerical test does not certify a longer schedule.
-3. For Part II, transfer the independent prices from the suffix through the remaining primes. Prove interpolation on the mesh, decomposition into nonnegative multiples of hinges, the transfer increments, slope rounding and the extension beyond the endpoints. Combine the prices with the geometric bounds and justify the weighted sums in (II.3) and (II.4).
-4. Prove a checker for the numerical witnesses. Verify simultaneous symmetry, coverage of the grids and weight choices, and the pruning used to bound price maxima. Certify the actual 136,519 inequalities. Existing Python and C++ checks are separate from kernel verification.
-5. Derive `OddCover.LowerBound 7 6` and combine it with `OddCover.six_attained` to get `OddCover.Exact 7 6`. Close the uniform and stronger small-prime results. Rebuild in a clean environment, inspect final axiom reports and have a reader compare the definitions with [Harrington, Sun and Wong, Question 1.5](https://arxiv.org/pdf/2104.00602#page=2).
-
-**Scope.** OpenAI Codex assisted with this formalization and its tests. A successful build verifies the included statements under their listed hypotheses. The full paper still requires mathematical review and further formalization.
+OpenAI Codex assisted with this formalization, the tests and the documentation.
