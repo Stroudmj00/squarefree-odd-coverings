@@ -12,6 +12,7 @@ For any odd prime $p$, let $\tau_p$ count the minimum number of occurrences of $
 
 ## Contents
 
+- [Lean 4 formalization and verification instructions](lean/README.md) cover part of the argument. Lean verifies the six-use construction. The five-use exclusion and the uniform lower bound remain open in Lean.
 - paper.pdf and paper.tex contain the manuscript and its LaTeX source.
 - tools/verify-repeated-prime.py checks the uniform bounds.
 - tools/audit-repeated-prime.cpp checks those bounds using separate arithmetic and finite enumeration.
@@ -21,6 +22,8 @@ For any odd prime $p$, let $\tau_p$ count the minimum number of occurrences of $
 - SHA256SUMS.txt lists checksums for the package contents other than the manifest itself.
 
 ## Replay
+
+The commands below run the original computational checks. For the separate Lean audit, see [its reproduction instructions](lean/README.md#reproduction).
 
 Use Python 3.10 or newer and a C++17 compiler with unsigned 128-bit integers, such as GCC or Clang. No external Python packages or network access are needed. Run one command at a time from the directory containing this README. Keep the certificate directory in its original location. Assertions are required. Do not use Python `-O` or C++ `-DNDEBUG`.
 
